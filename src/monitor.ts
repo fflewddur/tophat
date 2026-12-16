@@ -35,6 +35,11 @@ const GnomeMajorVer = parseInt(Config.PACKAGE_VERSION.split('.')[0]);
 import { MaxHistoryLen, Vitals } from './vitals.js';
 import { TopHatMeter } from './meter.js';
 import { HistoryChart } from './history.js';
+import {
+  boxLayoutOrientationProperty,
+  closePopupMenu,
+  openPopupMenu,
+} from './compat.js';
 
 const MENU_COLUMNS = 2;
 export const MeterNoVal = 'n/a';
@@ -81,10 +86,14 @@ export class TopProc {
           this.tooltipLabel.label.text &&
           this.tooltipLabel.label.text.length > 35
         ) {
-          this.tooltip?.open(true);
+          if (this.tooltip) {
+            openPopupMenu(this.tooltip);
+          }
         }
       } else if (event.type() === Clutter.EventType.LEAVE) {
-        this.tooltip?.close(true);
+        if (this.tooltip) {
+          closePopupMenu(this.tooltip);
+        }
       }
     });
 
@@ -192,7 +201,7 @@ export const TopHatMonitor = GObject.registerClass(
         [this.color, this.useAccentColor] = this.updateColor();
       });
 
-      this.meter.connect('notify::vertical', () => {
+      this.meter.connect(`notify::${boxLayoutOrientationProperty}`, () => {
         this.meter.reorient();
       });
     }
@@ -244,7 +253,7 @@ export const TopHatMonitor = GObject.registerClass(
         });
 
         button.connect('clicked', () => {
-          this.menu.close(true);
+          closePopupMenu(this.menu);
           app.activate();
         });
         this.menuActionBox.add_child(button);
@@ -256,7 +265,7 @@ export const TopHatMonitor = GObject.registerClass(
         icon_name: 'preferences-system-symbolic',
       });
       button.connect('clicked', () => {
-        this.menu.close(true);
+        closePopupMenu(this.menu);
         try {
           const obj = Extension.lookupByUUID('tophat@fflewddur.github.io');
           obj?.openPreferences();
@@ -272,7 +281,8 @@ export const TopHatMonitor = GObject.registerClass(
         'open-state-changed',
         (_: PopupMenu.PopupMenuBase, open: boolean) => {
           this.vitals?.detailsNeededInUI(open);
-        }
+        },
+        this
       );
     }
 
