@@ -21,6 +21,7 @@ import St from 'gi://St';
 
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import { boxLayoutOrientation } from './compat.js';
 import { IActivity, IHistory, MaxHistoryLen } from './vitals.js';
 
 export enum HistoryStyle {
@@ -251,7 +252,10 @@ export const HistoryChart = GObject.registerClass(
         this.chart.add_style_class_name('tophat-chart-stacked-top');
       }
 
-      const vbox = new St.BoxLayout({ vertical: true, y_expand: true });
+      const vbox = new St.BoxLayout({
+        ...boxLayoutOrientation(true),
+        y_expand: true,
+      });
       this.lm.attach(vbox, 2, 0, 1, 2);
 
       this.yLabelTop.text = '100%';

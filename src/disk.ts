@@ -25,6 +25,11 @@ import {
   gettext as _,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {
+  boxLayoutOrientation,
+  boxLayoutOrientationProperty,
+  setBoxLayoutVertical,
+} from './compat.js';
 import { CapacityBar } from './capacity.js';
 import {
   bytesToHumanString,
@@ -91,9 +96,9 @@ export const DiskMonitor = GObject.registerClass(
       this.meter.setOrientation(Orientation.Vertical);
       this.add_child(this.meter);
 
-      const vbox = new St.BoxLayout({ vertical: true });
-      vbox.connect('notify::vertical', (obj) => {
-        obj.vertical = true;
+      const vbox = new St.BoxLayout(boxLayoutOrientation(true));
+      vbox.connect(`notify::${boxLayoutOrientationProperty}`, (obj) => {
+        setBoxLayoutVertical(obj, true);
       });
       this.add_child(vbox);
 
